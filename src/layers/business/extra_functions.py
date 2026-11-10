@@ -29,6 +29,9 @@ apply()
 
 log = logging.getLogger("lpd-officer-monitor")
 
+# limit should be 2k but some function have more data because it's encapsulated in json
+MSG_LIMIT = 1600
+
 
 def now():
     return dt.datetime.utcnow()
@@ -59,8 +62,7 @@ async def send_long(channel, string, code_block=False, mention=True):
 
     output_list = []
     for line in input_string_list:
-        # If the line is longer that 2000, send it as a file and exit.
-        if len(line) > 2000:
+        if len(line) > MSG_LIMIT:
             await send_str_as_file(
                 channel=channel,
                 file_data=string,
@@ -79,7 +81,7 @@ async def send_long(channel, string, code_block=False, mention=True):
         )
 
         # Check the output length
-        if output_len < 2000:
+        if output_len < MSG_LIMIT:
             output_list.append(line)
         else:
             # Send the full message and add backticks if needed
@@ -146,7 +148,7 @@ async def interaction_send_long(
     code_block: bool = False,
     ephemeral: bool = False,
 ) -> None:
-    if len(data) > 2000:
+    if len(data) > MSG_LIMIT:
         await interaction_send_str_as_file(
             interaction,
             data,
