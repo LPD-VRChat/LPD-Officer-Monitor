@@ -4,7 +4,7 @@ import logging
 import logging.handlers
 import traceback
 from queue import SimpleQueue
-from typing import List, Optional
+from typing import Optional
 
 import aiohttp
 import discord

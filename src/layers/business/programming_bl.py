@@ -82,7 +82,7 @@ class ProgrammingBL(DiscordListenerMixin):
                     + HOW_TO_FIX
                 )
             except discord.errors.Forbidden:
-                log.warn(
+                log.warning(
                     f"Fail to write to channel <#{message.channel.id}> to warn about slash fail"
                 )
                 try:
@@ -91,6 +91,6 @@ class ProgrammingBL(DiscordListenerMixin):
                         + HOW_TO_FIX
                     )
                 except discord.errors.Forbidden:
-                    log.warn(
+                    log.warning(
                         f"Fail to send a message to <@{message.author.id}> to warn about slash fail"
                     )

@@ -147,7 +147,7 @@ class VRCMemberListBL(DiscordListenerMixin):
 
     async def _upload_gist(self, gist_id: str, token: str, data: str, reason: str):
         if gist_id is None or token is None or not token.startswith("ghp_"):
-            log.warn(
+            log.warning(
                 "Failed to upload member list to world. Station allowlist settings not "
                 "fully filled out and valid."
             )

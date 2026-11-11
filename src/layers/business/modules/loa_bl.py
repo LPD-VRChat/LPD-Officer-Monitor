@@ -7,7 +7,7 @@ Record when officer where last active in the comunity
 # Standard
 import asyncio
 import logging
-from datetime import datetime, timedelta, date
+from datetime import datetime, timedelta, date, timezone
 from typing import Dict, Iterable
 from enum import Enum
 
@@ -67,7 +67,7 @@ class MemberActivityBL(DiscordListenerMixin):
         except ormar.NoMatch:
             return
 
-        entry.deleted_at = datetime.utcnow()
+        entry.deleted_at = datetime.now(timezone.utc)
         await entry.update()
         channel: discord.TextChannel = self.bot.get_channel(payload.channel_id)
         partial_message = channel.get_partial_message(payload.message_id)
@@ -186,7 +186,7 @@ class MemberActivityBL(DiscordListenerMixin):
             return
 
         # Make sure the LOA isn't over yet
-        if date_end < datetime.utcnow():
+        if date_end < datetime.now(timezone.utc):
             if not settings.DRY_RUN:
                 await message.channel.send(
                     f"{message.author.mention} The leave of absence you supplied has already expired.",
@@ -224,7 +224,7 @@ class MemberActivityBL(DiscordListenerMixin):
                     )
                 except discord.NotFound:
                     pass
-            prevLoa.deleted_at = datetime.utcnow()
+            prevLoa.deleted_at = datetime.now(timezone.utc)
             await prevLoa.update()
         except ormar.NoMatch:
             pass
@@ -241,7 +241,7 @@ class MemberActivityBL(DiscordListenerMixin):
                         )
                     except discord.NotFound:
                         pass
-                l.deleted_at = datetime.utcnow()
+                l.deleted_at = datetime.now(timezone.utc)
                 await l.update()
 
         await models.LOAEntry.objects.create(
@@ -250,7 +250,7 @@ class MemberActivityBL(DiscordListenerMixin):
             end=date_end,
             message_id=request_id,
             channel_id=channel_id,
-            created_at=datetime.utcnow(),
+            created_at=datetime.now(timezone.utc),
             reason=reason_message,
         )
 

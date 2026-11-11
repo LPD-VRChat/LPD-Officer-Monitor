@@ -618,7 +618,7 @@ class PatrolTimeBL(
             except ormar.NoMatch:
                 return False
             except IndexError:
-                log.warn(
+                log.warning(
                     f"removal of time stopped because it ran out of patrol, timeleft={amount}"
                 )
                 return False

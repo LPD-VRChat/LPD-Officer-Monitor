@@ -400,7 +400,7 @@ class Time(commands.Cog):
                 error += 1
                 continue
             if role_rm not in m.roles:
-                log.warn(f"skiped non recruit {m.name}")
+                log.warning(f"skiped non recruit {m.name}")
                 error += 1
             else:
                 try:
