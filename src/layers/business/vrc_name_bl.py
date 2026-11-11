@@ -351,7 +351,7 @@ class VRChatBL(DiscordListenerMixin, EventSenderMixin):
         log.debug("group check ok")
 
     async def status(self) -> dict:
-        r = {
+        r: dict[str, bool | str | int] = {
             "working": self.working,
             "module enabled": self.enabled,
             "settings enabled": settings.VRC_ENABLED,
@@ -427,7 +427,7 @@ class VRChatBL(DiscordListenerMixin, EventSenderMixin):
     async def lookup_username(self, username: str) -> list[dict]:
         if not settings.VRC_FEAT_USER_SEARCH:
             log.warning("lookup_usr called when disabled")
-            return dict()
+            return []
         self.allowed_to_run()
         await self.rate_limiter.acquire()
 
@@ -442,7 +442,7 @@ class VRChatBL(DiscordListenerMixin, EventSenderMixin):
             return api_response
         except vrchatapi.ApiException as e:
             log.exception(f"Exception when calling UsersApi->get_user: {e.body}")
-            return dict()
+            return []
 
     async def lookup_userid(self, user_id: str) -> Optional[vrchatapi.User]:
         self.allowed_to_run()

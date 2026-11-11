@@ -331,6 +331,8 @@ def is_officer(slash_cmd=False):
         return is_lpd_member(ctx.author)
 
     def predicate_interaction(interaction: discord.Interaction) -> bool:
+        if isinstance(interaction.user, discord.User):
+            raise discord.errors.InvalidData("cannot get roles on `User`")
         return is_lpd_member(interaction.user)
 
     if slash_cmd:

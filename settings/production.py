@@ -136,7 +136,7 @@ DB_TYPE = "mysql+aiomysql"
 DB_PORT = 3306
 
 
-VRC_NAMES_STATIC: list[str] = [
+VRC_NAMES_STATIC = [
     "Sarma",
     "Rickity",
     "Hroi",

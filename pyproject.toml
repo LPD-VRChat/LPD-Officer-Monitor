@@ -47,3 +47,23 @@ package-mode = false
 
 [tool.black]
 target-version = ["py311"]
+
+[tool.mypy]
+exclude = [
+    "^alembic/.*\\.py$",
+    "^src/layers/ui/server/.*\\.py$",
+
+]
+python_version = "3.11"
+enable_error_code = [
+    "deprecated"
+]
+
+[[tool.mypy.overrides]]
+module = "settings.*"
+allow_redefinition = true
+
+[[tool.mypy.overrides]]
+module = "src.*"
+#disallow_untyped_defs = true #need annotation even if one return path,no thanks
+check_untyped_defs = true

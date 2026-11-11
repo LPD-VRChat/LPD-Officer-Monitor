@@ -34,7 +34,7 @@ MSG_LIMIT = 1600
 
 
 def now():
-    return dt.datetime.utcnow()
+    return dt.datetime.now(dt.timezone.utc)
 
 
 def get_guild(bot: commands.Bot) -> discord.Guild:
@@ -179,7 +179,7 @@ async def interaction_send_str_as_file(
         )
 
 
-def has_role_id(member: discord.Member, role_id: int) -> bool:
+def has_role_id(member: discord.Member | discord.User, role_id: int) -> bool:
     """Returns true if the member has the given role"""
     if isinstance(member, discord.User):
         raise discord.errors.InvalidData("cannot get roles on `User`")
