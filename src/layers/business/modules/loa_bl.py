@@ -8,7 +8,7 @@ Record when officer where last active in the comunity
 import asyncio
 import logging
 from datetime import datetime, timedelta, date, timezone
-from typing import Dict, Iterable
+from typing import Dict, Iterable, Optional
 from enum import Enum
 
 # Community
@@ -253,6 +253,23 @@ class MemberActivityBL(DiscordListenerMixin):
             created_at=datetime.now(timezone.utc),
             reason=reason_message,
         )
+
+    async def get_active_loa(self, officer_id: int) -> Optional[models.LOAEntry]:
+        entries = (
+            await models.LOAEntry.objects.filter(
+                deleted_at__isnull=True,
+                end__gte=date.today(),
+                officer=officer_id,
+            )
+            .order_by("-start")
+            .all()
+        )
+        if not entries:
+            return None
+        if len(entries) > 1:
+            log.warning(f"officer {officer_id} more than one LOA active")
+            log.debug(f"Duplicate LOA {','.join([e.id for e in entries])}")
+        return entries[0]
 
     async def list_loa(self) -> Iterable[models.LOAEntry]:
         now = date.today()

@@ -24,7 +24,7 @@ def make_role_from_settings(
     fake_role = dpytest.backend.make_role(
         name=name.replace("_ROLE", "").replace("_", " ").title(),
         guild=guild,
-        id_num=id_num if id_num is not 0 else -1,
+        id_num=id_num if id_num != 0 else -1,
     )
 
     return fake_role

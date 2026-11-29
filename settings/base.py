@@ -164,6 +164,7 @@ LOG_PERMISSION_DENIED_LEVEL = 10  # debug
 
 # Disable some responces or features, supposed to be use only when another bot supposed to answer
 # use in loa_bl
+# Warning: outdated,untested and unmaintained
 DRY_RUN = False
 
 # Logging ########################################################
@@ -197,6 +198,9 @@ GIFT_LINK_MAX_CHANNEL_COUNT = 4
 VRC_NAMES_STATIC: list[str] = []
 
 GUESS_CLEAR_ALL_TIMER_MINUTES = 4 * 60
+
+LOA_MIN_DAYS = 3 * 7
+LOA_MAX_DAYS = 12 * 7
 
 # Auto Station Allowlist #########################################
 STATION_ALLOWLIST_GIST_ID: Optional[str] = None

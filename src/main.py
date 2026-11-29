@@ -173,9 +173,13 @@ async def tree_on_error(
 
 
 async def tree_interaction_check(interaction: discord.Interaction):
-    # VM production is slow sometimes
-    # always reply with "loading"
-    await interaction.response.defer(ephemeral=False, thinking=True)
+    if interaction.command and interaction.command.extras.get("no_defer"):
+        # it breaks modals so we sometimes need to disable it
+        pass
+    else:
+        # VM production is slow sometimes
+        # always reply with "loading"
+        await interaction.response.defer(ephemeral=False, thinking=True)
     return True  # accept all interaction
 
 
