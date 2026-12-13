@@ -26,8 +26,7 @@ services:
     restart: unless-stopped #the only way to get autostart
 
   db:
-    #image: mariadb:10.6 #LTS
-    image: mariadb:12.2
+    image: mariadb:12.3 #LTS
     container_name: db
     restart: unless-stopped
     environment:
@@ -36,6 +35,7 @@ services:
       MYSQL_DATABASE: LPD_Officer_Monitor_v3
       MYSQL_USER: lpdbot
       TZ: "Etc/UTC"
+      MARIADB_AUTO_UPGRADE: "1"
     ports:
       - "127.0.0.1:3306:3306"
     volumes:
