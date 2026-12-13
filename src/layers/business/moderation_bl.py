@@ -39,10 +39,6 @@ class ModerationBL(DiscordListenerMixin):
     def __init__(self, bot: commands.bot) -> None:
         self.bot = bot
         super().__init__()
-        self._sent_gift_links: Dict[int, GiftCacheObject] = {}
-        self._URL_REGEX = re.compile(
-            r"http[s]?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*\(\),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+"
-        )
 
     async def _detention_user(
         self,
@@ -75,59 +71,6 @@ class ModerationBL(DiscordListenerMixin):
             await mod_log.send(
                 f"Failed to send a PM to {member_to_detain.mention}\n<@&{settings.MODERATOR_ROLE}>"
             )
-
-    @bl_listen("on_message")
-    async def remove_scam_links(self, message: discord.Message):
-        if self.bot.application_id == message.author.id:
-            return  # own message
-        urls = re.findall(self._URL_REGEX, message.content)
-        for url in urls:
-            p_url = urlparse(url)
-            if p_url.netloc.endswith(".gift") and not p_url.netloc.endswith(
-                "/discord.gift"
-            ):
-                user_id = message.author.id
-                cache_obj = self._sent_gift_links.get(user_id, GiftCacheObject(user_id))
-
-                # Skip if this channel has already been sent to and counted
-                used_channels = {m.channel for m in cache_obj.messages}
-                if message.channel in used_channels:
-                    break
-
-                # Count the message as it contains a questionable URL
-                max_wait = cache_obj.last_send_time + dt.timedelta(
-                    seconds=settings.GIFT_LINK_EXPIRATION_SECONDS
-                )
-                if max_wait < dt.datetime.now(dt.timezone.utc):
-                    cache_obj.count = 1
-                    cache_obj.messages = []
-                    cache_obj.links = set()
-                else:
-                    cache_obj.count += 1
-                cache_obj.last_send_time = dt.datetime.now(dt.timezone.utc)
-                cache_obj.messages.append(message)
-                cache_obj.links.add(url)
-                self._sent_gift_links[user_id] = cache_obj
-
-                # User has sent too many and will be put in detention and their messages deleted
-                if cache_obj.count >= settings.GIFT_LINK_MAX_CHANNEL_COUNT:
-                    # Reset the users cache
-                    del self._sent_gift_links[user_id]
-
-                    # Place the user in detention
-                    full_reason = "were spamming questionable links (possibly discord nitro scam links) in multiple channels. Links:\n"
-                    full_reason += "\n".join(f"`{l}`" for l in cache_obj.links)
-                    await self._detention_user(
-                        user_id,
-                        reason="were spamming questionable links in multiple channels",
-                        full_reason=full_reason,
-                    )
-
-                    # Remove their past messages
-                    for old_message in cache_obj.messages:
-                        await old_message.delete()
-
-                break
 
     async def give_strike(
         self,
