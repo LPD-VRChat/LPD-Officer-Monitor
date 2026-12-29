@@ -36,7 +36,7 @@ def setup_LPD_Discord_roles(guild: discord.Guild):
     for name, val in settings.__dict__.items():
         if name.startswith("_"):
             continue
-        if name.endswith("_ROLE"):
+        if name.endswith("_ROLE") and not name.startswith("VRC_"):
             fake_role = make_role_from_settings(name, guild, val)
 
 
