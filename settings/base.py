@@ -28,6 +28,7 @@ MAX_INACTIVE_DAYS = 56
 MAX_INACTIVE_MSG_DAYS = 14
 MIN_ACTIVITY_MINUTES = 60
 SLEEP_TIME_BETWEEN_OFFICER_CHECKS = 3600
+DISCORDAPI_INTENT_PRIVILIGED_CONTENTMSG = False
 
 # Channel IDs ####################################################
 # Command channel IDs

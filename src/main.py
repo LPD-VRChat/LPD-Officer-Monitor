@@ -192,13 +192,22 @@ def main():
     nest_asyncio.apply()
 
     intents = discord.Intents.default()
-    intents.members = True
+    intents.members = True  # Privileged,approved in production
     intents.presences = False
     intents.voice_states = True
     intents.messages = True
-    intents.message_content = True
+    intents.message_content = (
+        settings.DISCORDAPI_INTENT_PRIVILIGED_CONTENTMSG
+    )  # Privileged,not approved in production
 
-    bot = commands.Bot(command_prefix=settings.BOT_PREFIX, intents=intents)
+    bot = commands.Bot(
+        command_prefix=(
+            settings.BOT_PREFIX
+            if settings.DISCORDAPI_INTENT_PRIVILIGED_CONTENTMSG
+            else commands.when_mentioned
+        ),
+        intents=intents,
+    )
     bot.remove_command("help")
 
     bot.has_been_started = False
@@ -326,6 +335,12 @@ def main():
     async def on_message(message: discord.Message) -> None:
         # Only process commands that are in a command channel
         if message.channel.id in settings.ALLOWED_COMMAND_CHANNELS:
+            if not bot.intents.message_content and len(message.content) == 0:
+                if settings.CONFIG_LOADED == "dev":
+                    log.debug("text command won't work")
+                # msg = await message.fetch() #doesn't work
+                return
+            # process will discard bot messages
             await bot.process_commands(message)
 
     @bot.event

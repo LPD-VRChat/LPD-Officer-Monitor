@@ -1,4 +1,5 @@
 from re import A
+from discord.ext import commands
 import pytest
 import discord.ext.test as dpytest
 import pytest_asyncio
@@ -59,7 +60,15 @@ async def bot():
     log.addHandler(sh)
 
     event_loop = asyncio.get_running_loop()
-    bot = Bot(intents=intents, command_prefix=settings.BOT_PREFIX, loop=event_loop)
+    bot = Bot(
+        intents=intents,
+        command_prefix=(
+            settings.BOT_PREFIX
+            if settings.DISCORDAPI_INTENT_PRIVILIGED_CONTENTMSG
+            else commands.when_mentioned
+        ),
+        loop=event_loop,
+    )
     bot.remove_command("help")
     dir = os.path.dirname(os.path.abspath(__file__))
     os.chdir(dir)
